@@ -447,6 +447,14 @@ describe('intel', () => {
     }
   });
 
+  it('keeps the demo intel unchanged when a returned result is edited', async () => {
+    const first = await client.intel.get('ses-acme');
+    const original = structuredClone(first);
+    first.entities[0]!.value = 'edited';
+    first.relations[0]!.label = 'edited';
+    expect(await client.intel.get('ses-acme')).toEqual(original);
+  });
+
   it('returns no intel for a new session or another seeded one', async () => {
     const created = await client.sessions.create({ name: 'Fresh', client: 'Example', scope: ['example.com'], targets: ['https://example.com'] });
     expect(await client.intel.get(created.id)).toEqual({ entities: [], relations: [] });

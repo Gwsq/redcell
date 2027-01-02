@@ -132,4 +132,10 @@ describe('IntelPanel groups and relations', () => {
     renderIntel();
     expect(await screen.findByText(/^No intel yet/)).toBeInTheDocument();
   });
+
+  it('shows the empty message for a demo session without intel', async () => {
+    h.sessionId = 'ses-globex';
+    renderIntel();
+    expect(await screen.findByText(/^No intel yet/)).toBeInTheDocument();
+  });
 });
