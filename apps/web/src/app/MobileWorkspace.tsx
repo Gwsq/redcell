@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { usePendingApprovalCount, useSession } from '@/features/hooks';
 import { useUI } from '@/store/ui';
 import { PANEL_LABELS, SWAPPABLE, panelsFor, type PanelId } from '@/store/workspace';
 import { useUrlState } from '@/lib/urlState';
+import { onTabKeyDown } from '@/lib/tabKeys';
 import { PanelView } from './panels/PanelView';
 
 const panelParam = (raw: string) => (SWAPPABLE.includes(raw as PanelId) ? (raw as PanelId) : undefined);
@@ -29,6 +30,7 @@ export function MobileWorkspace() {
   });
   const active = picked && tabs.includes(picked) ? picked : defaultMobilePanel(tabs);
   const tabKey = tabs.join(",");
+  const baseId = useId();
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
     strip.current
@@ -38,14 +40,18 @@ export function MobileWorkspace() {
   return (
     <div className="mws">
       <div ref={strip} className="mws-tabs" role="tablist" aria-label="Panels">
-        {tabs.map((p) => (
+        {tabs.map((p, index) => (
           <button
             key={p}
+            id={`${baseId}-tab-${p}`}
             type="button"
             role="tab"
+            tabIndex={p === active ? 0 : -1}
             aria-selected={p === active}
+            aria-controls={`${baseId}-panel`}
             className={`mws-tab${p === active ? ' on' : ''}`}
             onClick={() => setPicked(p)}
+            onKeyDown={onTabKeyDown(tabs, index, setPicked)}
           >
             {PANEL_LABELS[p]}
             {p === 'interceptions' && pendingApprovals > 0 ? (
@@ -56,7 +62,12 @@ export function MobileWorkspace() {
           </button>
         ))}
       </div>
-      <div className="mws-body">
+      <div
+        id={`${baseId}-panel`}
+        role="tabpanel"
+        aria-labelledby={`${baseId}-tab-${active}`}
+        className="mws-body"
+      >
         <PanelView id={active} />
       </div>
     </div>

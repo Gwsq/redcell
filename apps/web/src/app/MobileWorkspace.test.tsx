@@ -116,4 +116,30 @@ describe('MobileWorkspace', () => {
       h.pendingApprovals = 0;
     }
   });
+
+  it('moves focus and selection with ArrowRight, ArrowLeft, Home, and End and wires tabpanel', () => {
+    h.session = { kind: 'general', status: 'planning' };
+    render(inRouter(<MobileWorkspace />));
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs[0]).toHaveAttribute('tabindex', '0');
+    expect(tabs[1]).toHaveAttribute('tabindex', '-1');
+
+    tabs[0]!.focus();
+    fireEvent.keyDown(tabs[0]!, { key: 'ArrowRight' });
+    expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[1]).toHaveFocus();
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', tabs[1]!.id);
+
+    fireEvent.keyDown(tabs[1]!, { key: 'End' });
+    expect(tabs[tabs.length - 1]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[tabs.length - 1]).toHaveFocus();
+
+    fireEvent.keyDown(tabs[tabs.length - 1]!, { key: 'Home' });
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[0]).toHaveFocus();
+
+    fireEvent.keyDown(tabs[0]!, { key: 'ArrowLeft' });
+    expect(tabs[tabs.length - 1]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[tabs.length - 1]).toHaveFocus();
+  });
 });

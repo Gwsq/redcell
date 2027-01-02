@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useUI } from '@/store/ui';
 import { oneOf, useUrlState } from '@/lib/urlState';
 import {
@@ -10,6 +10,7 @@ import {
 } from '@/features/hooks';
 import { TimeAgo } from '@/components/ui/TimeAgo';
 import { cn } from '@/lib/cn';
+import { onTabKeyDown } from '@/lib/tabKeys';
 import { Button, Empty, Spinner } from '@/components/ui/primitives';
 import { LoadError, loadFailed } from '@/components/ui/LoadError';
 import { Select } from '@/components/ui/Dropdown';
@@ -326,6 +327,7 @@ function HistoryTab({ sessionId }: { sessionId: string }) {
 export function InterceptionPanel() {
   const sessionId = useUI((s) => s.activeSessionId);
   const [tab, setTab] = useUrlState<Tab>('interception', { default: 'pending', parse: oneOf(TAB_IDS), history: 'replace' });
+  const baseId = useId();
 
   if (!sessionId) return <Empty>Select a session.</Empty>;
 
@@ -334,6 +336,7 @@ export function InterceptionPanel() {
     { key: 'rules', label: 'Rules' },
     { key: 'history', label: 'History' },
   ];
+  const tabKeys = tabs.map((t) => t.key);
 
   return (
     <div className="flex h-full flex-col">
@@ -342,13 +345,17 @@ export function InterceptionPanel() {
           Interception
         </span>
         <div className="flex items-center gap-1" role="tablist" aria-label="Interception">
-          {tabs.map((t) => (
+          {tabs.map((t, index) => (
             <button
               key={t.key}
+              id={`${baseId}-tab-${t.key}`}
               type="button"
               role="tab"
+              tabIndex={tab === t.key ? 0 : -1}
               aria-selected={tab === t.key}
+              aria-controls={`${baseId}-panel`}
               onClick={() => setTab(t.key)}
+              onKeyDown={onTabKeyDown(tabKeys, index, setTab)}
               className={cn(
                 'rounded-[var(--radius)] px-2.5 py-1 font-mono text-[11px] transition-colors',
                 tab === t.key
@@ -361,7 +368,7 @@ export function InterceptionPanel() {
           ))}
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${tab}`} className="min-h-0 flex-1 overflow-auto">
         {tab === 'pending' && <PendingTab sessionId={sessionId} />}
         {tab === 'rules' && <RulesTab sessionId={sessionId} />}
         {tab === 'history' && <HistoryTab sessionId={sessionId} />}

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -280,6 +280,40 @@ describe('InterceptionPanel pending calls', () => {
     await user.click(rulesTab);
     expect(pendingTab).toHaveAttribute('aria-selected', 'false');
     expect(rulesTab).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('moves focus and selection with arrow keys, Home, and End and exposes role="tabpanel"', () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <InterceptionPanel />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const pendingTab = screen.getByRole('tab', { name: 'Pending' });
+    const rulesTab = screen.getByRole('tab', { name: 'Rules' });
+    const historyTab = screen.getByRole('tab', { name: 'History' });
+    expect(pendingTab).toHaveAttribute('tabindex', '0');
+    expect(rulesTab).toHaveAttribute('tabindex', '-1');
+
+    pendingTab.focus();
+    fireEvent.keyDown(pendingTab, { key: 'ArrowRight' });
+    expect(rulesTab).toHaveAttribute('aria-selected', 'true');
+    expect(rulesTab).toHaveFocus();
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', rulesTab.id);
+
+    fireEvent.keyDown(rulesTab, { key: 'End' });
+    expect(historyTab).toHaveAttribute('aria-selected', 'true');
+    expect(historyTab).toHaveFocus();
+
+    fireEvent.keyDown(historyTab, { key: 'Home' });
+    expect(pendingTab).toHaveAttribute('aria-selected', 'true');
+    expect(pendingTab).toHaveFocus();
+
+    fireEvent.keyDown(pendingTab, { key: 'ArrowLeft' });
+    expect(historyTab).toHaveAttribute('aria-selected', 'true');
+    expect(historyTab).toHaveFocus();
   });
 });
 
