@@ -113,7 +113,7 @@ export function ServerDetailPage() {
         <>
           <button type="button"
             onClick={() => nav('/servers')}
-            className="flex items-center gap-1.5 rounded-[var(--radius)] px-2 py-1.5 text-xs font-semibold text-muted hover:bg-panel hover:text-text"
+            className="flex items-center gap-1.5 rounded-[var(--radius)] px-2 py-1.5 text-xs font-semibold text-muted hover:bg-panel hover:text-text phone:min-h-[var(--rc-tap-min)]"
           >
             <Icon name="chevronLeft" size={15} />
             Servers

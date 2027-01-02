@@ -40,15 +40,18 @@ describe('detail page buttons on a phone', () => {
   });
 
   it.each([
-    ['server', <ServerDetailPage />, 'srv-1', 'Test connection'],
-    ['proxy', <ProxyDetailPage />, 'px-1', 'Test proxy'],
-    ['VPN', <VpnDetailPage />, 'vpn-1', 'Test connection'],
-  ])('gives Edit, Test, Delete, Save and Cancel phone tap targets on the %s detail page', async (_name, page, id, testLabel) => {
+    ['server', <ServerDetailPage />, 'srv-1', 'Test connection', 'Servers'],
+    ['proxy', <ProxyDetailPage />, 'px-1', 'Test proxy', 'Proxies'],
+    ['VPN', <VpnDetailPage />, 'vpn-1', 'Test connection', 'VPN'],
+  ])('gives Edit, Test, Delete, Save, Cancel, and Back phone tap targets on the %s detail page', async (_name, page, id, testLabel, backLabel) => {
     renderDetail(page, id);
 
     const edit = await screen.findByRole('button', { name: 'Edit' });
+    const backBtn = screen.getByRole('button', { name: backLabel });
     const testBtn = screen.getByRole('button', { name: testLabel });
     const delBtn = screen.getByRole('button', { name: 'Delete' });
+
+    expect(backBtn).toHaveClass('phone:min-h-[var(--rc-tap-min)]');
 
     expect(edit).toHaveClass(
       'phone:inline-flex',

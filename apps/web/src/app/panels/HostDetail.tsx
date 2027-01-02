@@ -66,7 +66,7 @@ export function HostDetail({ host, sessionId, onBack }: { host: Host; sessionId:
           ref={backRef}
           type="button"
           onClick={onBack}
-          className="flex h-7 flex-none items-center gap-1 rounded px-1.5 font-mono text-[11px] text-muted hover:bg-elev hover:text-text"
+          className="flex h-7 flex-none items-center gap-1 rounded px-1.5 font-mono text-[11px] text-muted hover:bg-elev hover:text-text phone:h-auto phone:min-h-[var(--rc-tap-min)]"
         >
           <Icon name="chevronLeft" size={12} />
           Hosts

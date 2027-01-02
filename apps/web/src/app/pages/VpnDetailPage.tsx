@@ -110,7 +110,7 @@ export function VpnDetailPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button type="button"
             onClick={() => nav('/vpn')}
-            className="flex items-center gap-1.5 rounded-[var(--radius)] px-2 py-1.5 text-xs font-semibold text-muted hover:bg-panel hover:text-text"
+            className="flex items-center gap-1.5 rounded-[var(--radius)] px-2 py-1.5 text-xs font-semibold text-muted hover:bg-panel hover:text-text phone:min-h-[var(--rc-tap-min)]"
           >
             <Icon name="chevronLeft" size={15} />
             VPN
