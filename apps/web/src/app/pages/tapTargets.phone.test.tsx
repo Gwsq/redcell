@@ -45,6 +45,7 @@ function renderControls() {
     btnSm: getComputedStyle(screen.getByRole('button', { name: 'Small action' })),
     chip: getComputedStyle(screen.getByRole('button', { name: 'Playbooks' })),
     filter: getComputedStyle(screen.getByRole('button', { name: 'Severity: All' })),
+    menuItem: getComputedStyle(container.querySelector('.menu-item')!),
   };
 }
 
@@ -67,6 +68,7 @@ it('gives iconbtn, btn, and chip a 44 px tap target on a phone', () => {
   expect(s.btnSm.minHeight).toBe('44px');
   expect(s.chip.minHeight).toBe('44px');
   expect(s.filter.minHeight).toBe('44px');
+  expect(s.menuItem.minHeight).toBe('44px');
 });
 
 it('leaves iconbtn, btn, and chip unchanged on a desktop', () => {
@@ -81,4 +83,5 @@ it('leaves iconbtn, btn, and chip unchanged on a desktop', () => {
   expect(s.btnSm.minHeight).not.toBe('44px');
   expect(s.chip.minHeight).not.toBe('44px');
   expect(s.filter.minHeight).not.toBe('44px');
+  expect(s.menuItem.minHeight).not.toBe('44px');
 });
