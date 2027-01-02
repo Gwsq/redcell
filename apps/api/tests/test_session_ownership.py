@@ -82,12 +82,15 @@ def test_evidence_is_not_bound_through_another_session(finding):
     assert entry.finding_id is None
 
 
-def test_only_traffic_from_the_same_session_is_bound(finding):
+def test_traffic_from_another_session_is_rejected(finding):
     own = ProxyEntry(id="px-a", session_id="ses-a")
     other = ProxyEntry(id="px-b", session_id="ses-b")
     body = BindEvidenceInput(entry_ids=["px-a", "px-b"])
-    asyncio.run(resources.bind_evidence("ses-a", "RC-1", body, FakeDb(own, other)))
-    assert own.finding_id == "RC-1"
+    with pytest.raises(HTTPException) as err:
+        asyncio.run(resources.bind_evidence("ses-a", "RC-1", body, FakeDb(own, other)))
+    assert err.value.status_code == 422
+    assert "px-b" in err.value.detail
+    assert own.finding_id is None
     assert other.finding_id is None
 
 

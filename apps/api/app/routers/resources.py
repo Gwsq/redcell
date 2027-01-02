@@ -30,6 +30,7 @@ from redcell_core.engine.run.support import hide_url_login, proxy_url_with_creds
 from redcell_core.engine.source_folder import source_problem
 from redcell_core.events import emit
 from redcell_core.logs import get_logger
+from redcell_core.models import ProxyEntry as ProxyEntryRow
 from redcell_core.models import Session as SessionRow
 from redcell_core.repositories import agents as agents_repo
 from redcell_core.repositories import chat as chat_repo
@@ -875,7 +876,17 @@ async def merge_findings(
     user: User = Depends(current_user),
     s: AsyncSession = Depends(db),
 ) -> Finding:
-    row = await findings_repo.merge(s, fid, body.duplicate_ids, actor=user.username)
+    primary = await findings_repo.get(s, fid)
+    if primary is None:
+        raise HTTPException(404, "finding not found")
+    duplicate_ids = list(dict.fromkeys(body.duplicate_ids))
+    for dup_id in duplicate_ids:
+        if dup_id == fid:
+            continue
+        dup = await findings_repo.get(s, dup_id)
+        if dup is None or dup.session_id != primary.session_id:
+            raise HTTPException(422, f"There is no finding with id {dup_id} in this session.")
+    row = await findings_repo.merge(s, fid, duplicate_ids, actor=user.username)
     if row is None:
         raise HTTPException(404, "finding not found")
     return Finding.model_validate(row)
@@ -998,7 +1009,12 @@ async def bind_evidence(sid: str, fid: str, body: BindEvidenceInput,
     row = await findings_repo.get(s, fid)
     if row is None or row.session_id != sid:
         raise HTTPException(404, "finding not found")
-    await proxy_repo.bind_to_finding(s, sid, body.entry_ids, fid)
+    entry_ids = list(dict.fromkeys(body.entry_ids))
+    for entry_id in entry_ids:
+        entry = await s.get(ProxyEntryRow, entry_id)
+        if entry is None or entry.session_id != sid:
+            raise HTTPException(422, f"There is no traffic entry with id {entry_id} in this session.")
+    await proxy_repo.bind_to_finding(s, sid, entry_ids, fid)
     entries = await proxy_repo.for_finding(s, fid)
     return [EvidenceEntry(
         id=e.id, method=e.method, url=e.url, status=e.status,
