@@ -93,7 +93,6 @@ function ToastCard({ t }: { t: ToastItem }) {
   };
   return (
     <div
-      role="status"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -135,7 +134,11 @@ function ToastCard({ t }: { t: ToastItem }) {
 export function Toaster() {
   const toasts = useToasts((s) => s.toasts);
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[100] phone:bottom-[calc(var(--rc-bottom-nav-h)+var(--rc-safe-bottom)+12px)] phone:max-h-[calc(100dvh-var(--rc-bottom-nav-h)-var(--rc-safe-bottom)-24px)] phone:justify-end phone:overflow-hidden flex w-[320px] max-w-[92vw] flex-col gap-2">
+    <div
+      role="status"
+      aria-atomic="false"
+      className="pointer-events-none fixed bottom-4 right-4 z-[100] phone:bottom-[calc(var(--rc-bottom-nav-h)+var(--rc-safe-bottom)+12px)] phone:max-h-[calc(100dvh-var(--rc-bottom-nav-h)-var(--rc-safe-bottom)-24px)] phone:justify-end phone:overflow-hidden flex w-[320px] max-w-[92vw] flex-col gap-2"
+    >
       {toasts.map((t) => (
         <ToastCard key={t.id} t={t} />
       ))}

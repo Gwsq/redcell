@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { Toaster, notifyToast, useToasts } from './toast';
 
 afterEach(() => {
@@ -43,11 +43,12 @@ describe('Toaster', () => {
     vi.useFakeTimers();
     render(<Toaster />);
     act(() => notifyToast({ title: 'Saved' }));
+    const card = screen.getByText('Saved').closest('.toast-in') as HTMLElement;
     wait(3000);
-    fireEvent.pointerEnter(screen.getByRole('status'));
+    fireEvent.pointerEnter(card);
     wait(20000);
     expect(screen.getByText('Saved')).toBeInTheDocument();
-    fireEvent.pointerLeave(screen.getByRole('status'));
+    fireEvent.pointerLeave(card);
     wait(3999);
     expect(screen.getByText('Saved')).toBeInTheDocument();
     wait(1);
@@ -58,14 +59,26 @@ describe('Toaster', () => {
     vi.useFakeTimers();
     render(<Toaster />);
     act(() => notifyToast({ title: 'Open run', onClick: () => undefined }));
+    const card = screen.getByText('Open run').closest('.toast-in') as HTMLElement;
     act(() => screen.getByRole('button', { name: 'Open run' }).focus());
     act(() => screen.getByRole('button', { name: /dismiss notification/i }).focus());
-    fireEvent.pointerEnter(screen.getByRole('status'));
-    fireEvent.pointerLeave(screen.getByRole('status'));
+    fireEvent.pointerEnter(card);
+    fireEvent.pointerLeave(card);
     wait(20000);
     expect(screen.getByRole('button', { name: /dismiss notification/i })).toHaveFocus();
     act(() => screen.getByRole('button', { name: /dismiss notification/i }).blur());
     wait(4000);
     expect(screen.queryByText('Open run')).not.toBeInTheDocument();
+  });
+
+  it('renders a persistent live region before any toast arrives', () => {
+    render(<Toaster />);
+    const region = screen.getByRole('status');
+    expect(region).toHaveAttribute('aria-atomic', 'false');
+    expect(region).toBeEmptyDOMElement();
+
+    act(() => notifyToast({ title: 'Settings saved', durationMs: 0 }));
+    expect(within(region).getByText('Settings saved')).toBeInTheDocument();
+    expect(screen.getAllByRole('status')).toHaveLength(1);
   });
 });
