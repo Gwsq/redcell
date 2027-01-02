@@ -36,7 +36,7 @@ status is polled, and the list is hidden when there are no runs.
 
 ## User menu
 
-The footer shows the operator and opens an upward menu with a theme toggle and sign out. It spans the footer width, staying inside the sidebar, and closes on Escape or an outside click.
+The footer shows the operator and opens an upward menu with Settings, Notifications (with the unread count), Toggle theme, and Sign out. Next to it, `<NotificationsBell />` opens the notifications panel when the sidebar is not collapsed. The user menu spans the footer width, staying inside the sidebar, and closes on Escape or an outside click.
 
 ## Collapsing the sidebar
 
@@ -154,7 +154,7 @@ Theme has two entry points now (header and user menu); removing the switcher rem
 
 The brand header is now a plain label, so it no longer needs a positioning context or hover affordance.
 
-The user menu is the only dropdown in the sidebar, and it opens upward within the footer width.
+The user menu and `<NotificationsBell />` sit in the sidebar footer: the user menu opens upward within the footer width, and the bell opens the notifications panel when the sidebar is not collapsed.
 
 When collapsed, the brand header disappears with the rest of the sidebar.
 
@@ -166,7 +166,7 @@ The brand header is a natural place to surface the running version and update st
 
 ## Summary
 
-Sidebar plus floating card. The header is a plain brand label; the only sidebar menu is the user menu. Verify layout in a browser.
+Sidebar plus floating card. The header is a plain brand label; the sidebar footer holds the user menu and the notifications bell. Verify layout in a browser.
 
 ## Outside-click hook
 
