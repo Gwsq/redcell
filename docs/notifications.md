@@ -17,6 +17,8 @@ the per-category preferences.
 - r13: Run completed and run failed are emitted from the engine.
 - r14: Report ready is emitted when a report finishes generating.
 - r15: Server offline and proxy dead are emitted from health checks.
+- Run waiting for you (`operator_questions`): emitted when a run asks a question or waits for an approval.
+- New releases (`updates`): emitted once for each new REDCELL version.
 - r16: Preferences live in Settings as a per-category boolean set.
 - r17: The feed polls on an interval through react-query.
 - r18: Marking read updates the cached feed immediately.
