@@ -1,6 +1,7 @@
 """Unit tests for BrowserManager: command construction, lazy start, operator
 control gating, and tolerant JSON parsing. No real browser or container."""
 
+import pytest
 from redcell_core.engine.browser import BrowserManager
 
 
@@ -656,3 +657,21 @@ async def test_eval_gate_refuses_in_read_only_mode():
 
     res = await R()._eval_gate("http://localhost:8081/")
     assert res["ok"] is False and "engagement mode" in res["error"]
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("https://app.test/a?b=1", "https://app.test"),
+        ("http://app.test:80/", "http://app.test"),
+        ("http://app.test:443/", "http://app.test:443"),
+        ("https://[2001:db8::1]:8443/x", "https://[2001:db8::1]:8443"),
+        ("about:blank", ""),
+        ("", ""),
+        ("https://app.test:99999/", ""),
+    ],
+)
+def test_page_origin(url: str, expected: str):
+    from redcell_core.engine.browser import page_origin
+
+    assert page_origin(url) == expected
