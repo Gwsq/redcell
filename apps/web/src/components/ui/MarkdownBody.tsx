@@ -28,6 +28,9 @@ function CodeBlock({ children }: { children?: ReactNode }) {
         >
           {copied ? 'Copied' : 'Copy'}
         </button>
+        <span className="sr-only" role="status">
+          {copied ? 'Copied' : ''}
+        </span>
       </div>
       <pre>{children}</pre>
     </div>

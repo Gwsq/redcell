@@ -24,14 +24,19 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   };
 
   return (
-    <button
-      type="button"
-      aria-label={copied ? 'Copied' : label}
-      data-tip={label}
-      className="inline-flex h-6 w-6 flex-none items-center justify-center rounded text-faint transition-colors hover:bg-elev hover:text-text phone:min-h-[var(--rc-tap-min)] phone:min-w-[var(--rc-tap-min)]"
-      onClick={() => void copy()}
-    >
-      <Icon name={copied ? 'check' : 'copy'} className={copied ? 'h-3.5 w-3.5 text-accent' : 'h-3.5 w-3.5'} />
-    </button>
+    <>
+      <button
+        type="button"
+        aria-label={copied ? 'Copied' : label}
+        data-tip={label}
+        className="inline-flex h-6 w-6 flex-none items-center justify-center rounded text-faint transition-colors hover:bg-elev hover:text-text phone:min-h-[var(--rc-tap-min)] phone:min-w-[var(--rc-tap-min)]"
+        onClick={() => void copy()}
+      >
+        <Icon name={copied ? 'check' : 'copy'} className={copied ? 'h-3.5 w-3.5 text-accent' : 'h-3.5 w-3.5'} />
+      </button>
+      <span className="sr-only" role="status">
+        {copied ? 'Copied' : ''}
+      </span>
+    </>
   );
 }

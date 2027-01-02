@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useToasts } from './toast';
 import MarkdownBody from './MarkdownBody';
 
@@ -40,6 +40,35 @@ describe('MarkdownBody', () => {
 
     expect(writeText).toHaveBeenCalledWith('echo hello');
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+  });
+
+  it('announces Copied in a status element and clears it after timeout', async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    render(<MarkdownBody>{'```bash\necho hello\n```'}</MarkdownBody>);
+    const status = screen.getByRole('status');
+    expect(status).toBeEmptyDOMElement();
+
+    const button = screen.getByRole('button', { name: 'Copy' });
+    button.focus();
+    await act(async () => {
+      fireEvent.click(button);
+      await Promise.resolve();
+    });
+
+    expect(status).toHaveTextContent('Copied');
+    expect(button).toHaveFocus();
+
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(status).toBeEmptyDOMElement();
+    vi.useRealTimers();
   });
 
   it('replaces external images with placeholder text instead of an img element', () => {
