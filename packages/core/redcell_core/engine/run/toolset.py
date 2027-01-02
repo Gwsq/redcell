@@ -105,6 +105,10 @@ class ToolsetMixin:
         res = await self._exec(secrets_scan.build_grep_command(path))
         if self._was_interrupted(res):
             return {"interrupted": True}
+        if getattr(res, "exit_code", 0) == secrets_scan.MISSING_PATH_EXIT_CODE:
+            return {"error": f"Path does not exist: {path}"}
+        if (failed := _scan_failure("grep", res)):
+            return failed
         hits = secrets_scan.parse_grep_hits(getattr(res, "output", "") or "")
         for h in hits[:30]:
             await self._record_finding({
