@@ -274,9 +274,13 @@ headings make a long playbook easier to use.
 
 Typing `/` at the start of a line in the run chat opens a menu of the playbooks that
 are enabled for the session kind (each named by its slug, such as
-`/sql-injection-testing`) and a few run commands (`/new-run`, `/priority`,
-`/playbooks`, `/report`, and `/pause`, `/resume` or `/stop` when they apply). Picking a
-playbook attaches it to the message as a chip; more than one can be attached.
+`/sql-injection-testing`) and run commands (`/new-run`, `/priority`,
+`/playbooks`, `/report`, `/settings`, `/compact` when there is context to compact,
+and `/pause`, `/resume` or `/stop` when they apply). `/settings` opens the session
+settings, and `/compact` compacts the conversation context and accepts optional text
+describing what to keep. While a session is still being planned, the menu shows only
+`/start`, `/settings`, and `/compact`, with no playbooks. Picking a playbook attaches
+it to the message as a chip; more than one can be attached.
 
 `POST /runs/{id}/chat` takes the names in an optional `playbooks` list (names or slugs,
 case-insensitive, at most 8). Each must be an enabled playbook that applies to the
