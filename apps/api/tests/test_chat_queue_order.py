@@ -24,6 +24,8 @@ class _Chat:
         self.log = []
         self.holder = None
         self.awaiting = None
+        self.asker_alive = True
+        self.offered = []
         self.release = {}
 
     async def begin(self, rid):
@@ -91,9 +93,15 @@ def chat(monkeypatch):
     async def token(rid):
         return c.awaiting
 
-    async def claim(rid, value):
-        taken, c.awaiting = c.awaiting is not None and c.awaiting == value, None
-        return taken
+    async def offer(rid, value, mid):
+        if c.awaiting is None or c.awaiting != value:
+            return False
+        c.awaiting = None
+        c.offered.append(mid)
+        return True
+
+    async def taken(rid, mid):
+        return c.asker_alive and mid in c.offered
 
     async def push(rid, text, **kw):
         c.log.append(f"steer {text}")
@@ -124,7 +132,8 @@ def chat(monkeypatch):
     monkeypatch.setattr(resources.steer, "end_answering", c.end)
     monkeypatch.setattr(resources.steer, "answering", held)
     monkeypatch.setattr(resources.steer, "awaiting_token", token)
-    monkeypatch.setattr(resources.steer, "clear_awaiting_if", claim)
+    monkeypatch.setattr(resources.steer, "offer_answer", offer)
+    monkeypatch.setattr(resources.steer, "answer_taken", taken)
     monkeypatch.setattr(resources.steer, "push_steer", push)
     return c
 
@@ -289,9 +298,63 @@ async def test_a_queued_message_that_answers_an_open_question_is_not_passed_on_t
     assert broken_answer.steered == ["and be quiet"] and chat.unanswered == []
 
 
+@pytest.mark.parametrize("direct", [True, False])
+@pytest.mark.parametrize("priority", [True, False])
+async def test_a_message_sent_to_a_question_nobody_waits_on_goes_to_the_run(chat, broken_answer, direct, priority):
+    chat.run.status = "running"
+    chat.awaiting = "question"
+    chat.asker_alive = False
+    broken_answer.down = False
+    if direct:
+        await _send("the first host", priority=priority)
+    else:
+        await resources.chat_queue.add(None, RUN, "the first host", priority=priority)
+        background.spawn(resources._answer_waiting(RUN))
+    await asyncio.wait_for(background.drain(), 3)
+    assert len(chat.offered) == 1
+    assert broken_answer.steered == ["the first host"]
+    assert chat.unanswered == [] and chat.holder is None
+
+
+async def test_a_message_sent_to_an_open_question_is_the_answer_once(chat, broken_answer):
+    chat.run.status = "running"
+    chat.awaiting = "question"
+    broken_answer.down = False
+    sent = await _send("the first host", priority=True)
+    await asyncio.wait_for(background.drain(), 3)
+    assert chat.offered == [sent.id]
+    assert broken_answer.steered == [] and broken_answer.lines == []
+    assert chat.unanswered == [] and chat.holder is None
+
+
+async def test_a_message_is_offered_as_the_answer_before_others_can_see_it_is_held(chat, broken_answer):
+    chat.run.status = "running"
+    chat.awaiting = "question"
+    broken_answer.down = False
+    offered_at_commit = []
+
+    async def commit():
+        offered_at_commit.extend(chat.offered)
+
+    sent = await resources.chat_send(RUN, ChatSendInput(text="the first host"), SimpleNamespace(commit=commit))
+    await asyncio.wait_for(background.drain(), 3)
+    assert offered_at_commit == [sent.id]
+
+
+async def test_an_answer_the_run_took_before_a_restart_is_not_passed_on_after_it(chat, broken_answer):
+    chat.run.status = "running"
+    broken_answer.down = False
+    msg = await resources.chat_queue.add(None, RUN, "the first host")
+    chat.unanswered.append(chat.queue.pop())
+    chat.offered.append(msg.id)
+    await asyncio.wait_for(resources._answer_waiting(RUN), 3)
+    assert broken_answer.steered == [] and chat.unanswered == []
+
+
 async def test_a_queued_message_nobody_was_shown_does_not_count_as_an_answer(chat, broken_answer, monkeypatch):
     chat.run.status = "running"
     chat.awaiting = "question"
+    chat.asker_alive = False
     broken_answer.down = False
 
     async def lost(bus, msg):

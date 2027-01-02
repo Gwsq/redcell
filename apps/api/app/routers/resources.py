@@ -1175,9 +1175,8 @@ async def chat_send(rid: str, body: ChatSendInput, s: AsyncSession = Depends(db)
                 background.spawn(_answer_waiting(rid))
                 return chat_queue.as_message(waiting)
         schema, reply = await _send_now(s, run, body, att_dicts, playbooks, answering, live)
-        if reply is not None:
-            background.spawn(_in_turn(rid, turn, reply, schema.id) if turn else reply)
-            turn = None
+        background.spawn(_in_turn(rid, turn, reply, schema.id) if turn else reply)
+        turn = None
         return schema
     finally:
         if turn:
@@ -1186,8 +1185,8 @@ async def chat_send(rid: str, body: ChatSendInput, s: AsyncSession = Depends(db)
 
 async def _send_now(s: AsyncSession, run, body: ChatSendInput, att_dicts: list[dict] | None,
                     playbooks: list[str], answering: str | None, live: bool):
-    """Save and show an operator message. Returns it with the work that answers it, or None when it
-    was the answer to an open question."""
+    """Save and show an operator message. Returns it with the work that answers it. A message sent while a question
+    is open is held until the run has taken it as the answer, and goes to the run as a directive if it does not."""
     rid = run.id
     awaiting = answering is not None
     reopening = bool(playbooks) and not runs_repo.over_budget(run.tokens, run.budget_tokens)
@@ -1200,10 +1199,14 @@ async def _send_now(s: AsyncSession, run, body: ChatSendInput, att_dicts: list[d
                                              priority=body.priority, playbooks=playbooks,
                                              message_id=msg.id):
         raise HTTPException(503, _STEER_LOST)
-    if not awaiting and not queued:
+    if not queued:
         await chat_queue.hold(s, msg)
-    await s.commit()
-    answered = awaiting and await steer.clear_awaiting_if(rid, answering)
+    await steer.offer_answer(rid, answering, msg.id)
+    try:
+        await s.commit()
+    except Exception:
+        await steer.retract_offer(rid, answering, msg.id)
+        raise
     channel = chat_channel(rid)
     await bus.publish_json(channel, signed(channel, {
         "id": msg.id, "runId": rid, "role": "operator", "text": body.text,
@@ -1211,8 +1214,8 @@ async def _send_now(s: AsyncSession, run, body: ChatSendInput, att_dicts: list[d
         "playbooks": playbooks or None, "ts": msg.ts,
     }))
 
-    if answered:
-        return schema, None
+    if awaiting:
+        return schema, _answer_waiting(rid)
     return schema, _answer_chat(rid, body.text, attachments=att_dicts,
                                 priority=body.priority, playbooks=playbooks, queued=queued,
                                 message_id=msg.id)
@@ -1326,16 +1329,13 @@ async def _answer_next(rid: str) -> bool:
             msg = await chat_queue.deliver_next(s, rid, keep=True)
     if msg is None:
         return False
-    answered = False
     if cut_off is None:
-        question = await steer.awaiting_token(rid)
+        await steer.offer_answer(rid, await steer.awaiting_token(rid), msg.id)
         try:
-            claimed = await steer.clear_awaiting_if(rid, question)
             await publish_message(bus, msg)
-            answered = claimed
         except Exception:
             get_logger("api.chat").warning("could not show a queued message in run %s", rid, exc_info=True)
-    if not answered:
+    if not await steer.answer_taken(rid, msg.id):
         await _answer_chat(rid, msg.text, attachments=msg.attachments, priority=msg.priority,
                            playbooks=msg.playbooks, message_id=msg.id)
     await _settle(msg.id)

@@ -124,10 +124,3 @@ async def test_queued_messages_wait_until_redis_says_whose_turn_it_is(fake, monk
     fake.down = False
     turns = await asyncio.wait_for(asyncio.gather(*workers), 3)
     assert len([t for t in turns if t]) == 1
-
-
-async def test_only_one_of_two_messages_answers_an_open_question(fake):
-    await steer.set_awaiting(RUN, True, question="Which host?")
-    token = fake.values[f"awaiting:{RUN}"]
-    assert await steer.clear_awaiting_if(RUN, token) is True
-    assert await steer.clear_awaiting_if(RUN, token) is False

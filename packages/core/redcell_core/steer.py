@@ -3,7 +3,7 @@
 - steer queue: operator directives the orchestrator reads at each plan step. They leave the
   queue once that step is saved. Executor reports are held the same way.
 - awaiting flag: set while blocked on an ask_operator question, so the next
-  operator message is routed as the answer, not a new directive."""
+  operator message is offered as the answer. It is a new directive unless the run takes it."""
 
 from __future__ import annotations
 
@@ -183,14 +183,81 @@ async def awaiting_token(run_id: str) -> str | None:
         return None
 
 
-async def clear_awaiting_if(run_id: str, token: str | None) -> bool:
-    """Take the open question this token names. True for the one caller that took it."""
+ANSWER_TTL = 86400
+ANSWER_WAIT = 10
+ANSWER_POLL = 0.1
+_OFFER_ANSWER = """
+if redis.call('get', KEYS[1]) ~= ARGV[1] then return 0 end
+redis.call('del', KEYS[1])
+redis.call('set', KEYS[2], 'offered', 'ex', ARGV[2])
+return 1
+"""
+_SETTLE_ANSWER = """
+if redis.call('get', KEYS[1]) == 'offered' then
+  redis.call('set', KEYS[1], ARGV[1], 'ex', ARGV[2])
+end
+return redis.call('get', KEYS[1])
+"""
+
+
+def _answer_key(run_id: str, message_id: str) -> str:
+    return f"answer:{run_id}:{message_id}"
+
+
+async def offer_answer(run_id: str, token: str | None, message_id: str) -> bool:
+    """Close the open question this token names and offer it this message as the answer. True for the one
+    message that is offered. Call it before the message is published, then ask `answer_taken`."""
     if token is None:
         return False
     try:
-        return bool(await _r.eval(_CLEAR_IF_SAME, 1, _awaiting_key(run_id), token))
+        return bool(await _r.eval(_OFFER_ANSWER, 2, _awaiting_key(run_id), _answer_key(run_id, message_id),
+                                  token, ANSWER_TTL))
     except Exception:
         return False
+
+
+_RETRACT_OFFER = """
+if redis.call('get', KEYS[2]) ~= 'offered' then return 0 end
+redis.call('del', KEYS[2])
+redis.call('set', KEYS[1], ARGV[1], 'ex', ARGV[2], 'nx')
+return 1
+"""
+
+
+async def retract_offer(run_id: str, token: str | None, message_id: str) -> bool:
+    """Undo an offer whose message was never saved: the question is open again unless a newer one is."""
+    if token is None:
+        return False
+    try:
+        return bool(await _r.eval(_RETRACT_OFFER, 2, _awaiting_key(run_id), _answer_key(run_id, message_id),
+                                  token, 900))
+    except Exception:
+        return False
+
+
+async def _settle_answer(run_id: str, message_id: str, state: str) -> str | None:
+    return await until_redis_answers(
+        lambda: _r.eval(_SETTLE_ANSWER, 1, _answer_key(run_id, message_id), state, ANSWER_TTL))
+
+
+async def take_answer(run_id: str, message_id: str) -> str | None:
+    """Accept a message as the answer to the question being asked. "taken" when it is, "withdrawn" when it came too
+    late and goes to the run as a directive, None when it was never offered as an answer."""
+    return await _settle_answer(run_id, message_id, "taken")
+
+
+async def answer_taken(run_id: str, message_id: str) -> bool:
+    """Whether the run took this message as an answer. Waits a little for an offered one, then withdraws it, so it
+    is either an answer or a directive and never both."""
+    clock = asyncio.get_running_loop().time
+    deadline = clock() + ANSWER_WAIT
+    key = _answer_key(run_id, message_id)
+    while (state := await until_redis_answers(lambda: _r.get(key))) == "offered":
+        if clock() >= deadline:
+            state = await _settle_answer(run_id, message_id, "withdrawn")
+            break
+        await asyncio.sleep(ANSWER_POLL)
+    return state == "taken"
 
 
 def _parse_awaiting(raw: str | None) -> dict | None:
