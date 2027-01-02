@@ -15,6 +15,6 @@ Notes on the mobile card list and the stacked New Session layout.
 - A planning session opens on the Chat tab, with Session settings as its own tab.
 - Form fields span the full width with comfortable spacing.
 - The desktop tables and two column form are unchanged.
-- All Sessions rules are scoped to the 768px media query.
+- All Sessions rules are scoped to the `rc-phone` class (see [DESIGN.md](DESIGN.md)).
 - Cards read top to bottom like a mobile list.
 - The Sessions list becomes a stacked card list on mobile.

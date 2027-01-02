@@ -10,7 +10,7 @@ Notes on how the Settings page reflows on mobile.
 - The reasoning effort segmented control stays inline.
 - The Save action stays reachable in the default model card.
 - Provider key badges and actions stay in each provider row.
-- All Settings rules are scoped to the 768px media query.
+- All Settings rules are scoped to the `rc-phone` class (see [DESIGN.md](DESIGN.md)).
 - The desktop Settings side rail layout is unchanged.
 - Section tabs scroll horizontally without a visible scrollbar.
 - Each card spans the full width with comfortable spacing.

@@ -12,7 +12,7 @@ Notes on the mobile card lists for execution servers and egress proxies.
 - The detail pages reflow through their responsive utility grids.
 - The Add server and Add proxy actions stay in the filter row.
 - Status badges keep their color coding in the cards.
-- All list rules are scoped to the 768px media query.
+- All list rules are scoped to the `rc-phone` class (see [DESIGN.md](DESIGN.md)).
 - The desktop server and proxy tables are unchanged.
 - Cards read top to bottom like a mobile list.
 - The card layout replaces the horizontal scroll fallback.

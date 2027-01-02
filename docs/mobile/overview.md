@@ -11,7 +11,7 @@ Notes on how the Overview reflows on mobile.
 - The cumulative findings chart fits the viewport width.
 - KPI values stay legible at the narrower tile width.
 - The Recent sessions table becomes cards once SessionRow is responsive.
-- All Overview rules are scoped to the 768px media query.
+- All Overview rules are scoped to the `rc-phone` class (see [DESIGN.md](DESIGN.md)).
 - The desktop Overview grid is unchanged.
 - Two column sections become one column on mobile.
 - The wrap container drops its desktop padding on mobile.

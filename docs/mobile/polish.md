@@ -12,7 +12,7 @@ Notes on the final mobile polish pass.
 - The page never scrolls sideways on mobile.
 - Every page was reviewed at a phone width.
 - The desktop layout is verified unchanged.
-- All polish rules are scoped to the 768px media query.
+- All polish rules are scoped to the `rc-phone` class (see [DESIGN.md](DESIGN.md)).
 - Touch targets follow the mobile minimum where it matters.
 - The bottom bar and top bar respect the safe areas.
 - Typography stays legible at mobile widths.

@@ -13,7 +13,7 @@ Notes on how the triage and reporting views reflow on mobile.
 - Report rows show title, formats, status, and generated time.
 - The report preview spans full width below the table.
 - Filters wrap when they run out of width.
-- All Findings and Reports rules are scoped to the 768px query.
+- All Findings and Reports rules are scoped to the `rc-phone` class (see [DESIGN.md](DESIGN.md)).
 - The desktop triage and reporting layouts are unchanged.
 - Cards and stacked panes read top to bottom on a phone.
 - The Generate action stays reachable in the reports card.

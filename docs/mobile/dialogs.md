@@ -12,7 +12,7 @@ Notes on how modals present as sheets on mobile.
 - Tall sheets scroll inside themselves with a max height.
 - The panel max width override beats the inline desktop width.
 - Backdrop dismiss and Escape still close the sheets.
-- All dialog rules are scoped to the 768px media query.
+- All dialog rules are scoped to the `rc-phone` class (see [DESIGN.md](DESIGN.md)).
 - Desktop modals keep their centered presentation.
 - The palette keeps its search first layout at the top.
 - Sheets pad around the bottom safe-area inset.

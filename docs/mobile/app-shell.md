@@ -14,7 +14,7 @@ bar, and edge-to-edge content.
 - The primary destinations live in the bottom tab bar.
 - The secondary destinations live in the overflow drawer.
 - The top bar pads around the left safe-area inset.
-- Every shell rule is scoped to the 768px media query.
+- Every shell rule is scoped to the `rc-phone` class (see [DESIGN.md](DESIGN.md)).
 - The desktop shell grid and header are unchanged.
 - Content scrolls full width beneath the top bar.
 - The bottom bar and top bar frame the scrollable content.

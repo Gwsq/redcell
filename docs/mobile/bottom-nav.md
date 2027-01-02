@@ -4,7 +4,7 @@ Notes on the native-style bottom navigation for the mobile console.
 
 - Overview, Sessions, Findings, and Reports are the primary tabs.
 - The bar is display:none on desktop, so the PC layout is unaffected.
-- It becomes a fixed bottom bar only inside the 768px media query.
+- It becomes a fixed bottom bar only under the `rc-phone` class (see [DESIGN.md](DESIGN.md)).
 - Nav data and icons live in a shared nav module used by both navs.
 - The sidebar and the mobile nav read the same PRIMARY_NAV source.
 - The drawer in the next PR reuses SECONDARY_NAV from the same module.

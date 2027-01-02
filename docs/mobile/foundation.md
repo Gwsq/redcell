@@ -18,4 +18,4 @@ mobile console. See DESIGN.md for the overall plan.
 - Components branch on useIsMobile only when behavior must differ.
 - Styling-only differences stay in CSS media queries, not in JS.
 - The foundation ships with zero visual change on desktop or mobile.
-- All mobile rules live inside a max-width 768px media query.
+- All mobile rules are scoped to the `rc-phone` class (see [DESIGN.md](DESIGN.md)).
