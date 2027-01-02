@@ -237,4 +237,79 @@ describe('FindingsPanel', () => {
       expect(within(screen.getByRole('status')).getByText(`${criticalCount} of ${all.length} findings`)).toBeInTheDocument(),
     );
   });
+
+  it('groups likely duplicates by CWE, normalized location, active status, and transitivity', async () => {
+    const base = createMockClient();
+    const renderWith = async (items: Awaited<ReturnType<typeof base.findings.list>>) => {
+      h.client = { ...base, findings: { ...base.findings, list: async () => items } };
+      const view = show();
+      await screen.findByText(items[0]!.id);
+      return view;
+    };
+    const item = (
+      id: string,
+      title: string,
+      location: string,
+      extra: Partial<Awaited<ReturnType<typeof base.findings.list>>[number]> = {},
+    ) => ({
+      id,
+      sessionId: 'ses-acme',
+      title,
+      severity: 'high' as const,
+      cvss: 7.5,
+      location,
+      status: 'candidate' as const,
+      createdAt: '2026-12-01T00:00:00Z',
+      ...extra,
+    });
+
+    // Same location, unrelated titles, same CWE -> Merge 1
+    const v1 = await renderWith([
+      item('f-cwe-1', 'Alpha issue', 'http://acme.test/login', { cwe: 'CWE-89' }),
+      item('f-cwe-2', 'Beta problem', 'http://acme.test/login', { cwe: 'CWE-89' }),
+    ]);
+    expect(screen.getByRole('button', { name: /Merge 1/ })).toBeInTheDocument();
+    v1.unmount();
+
+    // Same location, only one shared word ("XSS"), no CWE -> no Merge button
+    const v2 = await renderWith([
+      item('f-xss-1', 'Stored XSS', 'http://acme.test/comment'),
+      item('f-xss-2', 'Reflected XSS', 'http://acme.test/comment'),
+    ]);
+    expect(screen.queryByRole('button', { name: /Merge \d+/ })).toBeNull();
+    v2.unmount();
+
+    // Same title at different paths -> no Merge button
+    const v3 = await renderWith([
+      item('f-path-1', 'SQL injection', 'http://acme.test/a'),
+      item('f-path-2', 'SQL injection', 'http://acme.test/b'),
+    ]);
+    expect(screen.queryByRole('button', { name: /Merge \d+/ })).toBeNull();
+    v3.unmount();
+
+    // Same title with case and query string differences -> Merge 1
+    const v4 = await renderWith([
+      item('f-norm-1', 'Open redirect', 'http://ACME.test/login?next=/'),
+      item('f-norm-2', 'Open redirect', 'http://acme.test/login'),
+    ]);
+    expect(screen.getByRole('button', { name: /Merge 1/ })).toBeInTheDocument();
+    v4.unmount();
+
+    // Same title and location, one dismissed -> no Merge button
+    const v5 = await renderWith([
+      item('f-dis-1', 'Open redirect', 'http://acme.test/login'),
+      item('f-dis-2', 'Open redirect', 'http://acme.test/login', { status: 'dismissed' }),
+    ]);
+    expect(screen.queryByRole('button', { name: /Merge \d+/ })).toBeNull();
+    v5.unmount();
+
+    // Transitive grouping: A~B by title, B~C by CWE at one location -> Merge 2
+    const v6 = await renderWith([
+      item('f-tr-1', 'SQL injection in search', 'http://acme.test/search', { cwe: 'CWE-79' }),
+      item('f-tr-2', 'SQL injection on search form', 'http://acme.test/search', { cwe: 'CWE-89' }),
+      item('f-tr-3', 'Unescaped query parameter', 'http://acme.test/search', { cwe: 'CWE-89' }),
+    ]);
+    expect(screen.getByRole('button', { name: /Merge 2/ })).toBeInTheDocument();
+    v6.unmount();
+  });
 });
