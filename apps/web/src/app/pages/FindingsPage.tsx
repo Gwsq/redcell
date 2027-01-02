@@ -195,6 +195,7 @@ export function FindingsPage() {
                       <span className={`sev ${f.severity}`} />
                       <span className="fid mono">{shortId(f.id)}</span>
                       <span className="ftt">{f.title}</span>
+                      {f.status === 'dismissed' ? <span className="sr-only"> Dismissed</span> : null}
                       <span className="floc mono">{f.location.split('· ').pop()}</span>
                       <span className="fcv tab">{f.cvss.toFixed(1)}</span>
                     </div>

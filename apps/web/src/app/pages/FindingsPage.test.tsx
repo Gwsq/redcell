@@ -446,4 +446,40 @@ describe('FindingsPage', () => {
       }
     },
   );
+
+  it('includes Dismissed in the accessible name only for dismissed findings', async () => {
+    const origList = h.api.findings.list.getMockImplementation();
+    h.api.findings.list.mockImplementation(async () => [
+      {
+        id: 'find-open',
+        sessionId: 's1',
+        title: 'Open SQL injection',
+        severity: 'high',
+        cvss: 8.2,
+        location: '/api/search',
+        status: 'candidate',
+        createdAt: '2026-12-29T00:00:00Z',
+      } as Finding,
+      {
+        id: 'find-dismissed',
+        sessionId: 's1',
+        title: 'Dismissed XSS',
+        severity: 'medium',
+        cvss: 5.4,
+        location: '/api/comment',
+        status: 'dismissed',
+        createdAt: '2026-12-29T00:00:00Z',
+      } as Finding,
+    ]);
+
+    try {
+      await openPage().catch(() => undefined);
+      const openRow = await screen.findByRole('button', { name: /Open SQL injection/ });
+      const dismissedRow = screen.getByRole('button', { name: /Dismissed XSS/ });
+      expect(dismissedRow).toHaveAccessibleName(/Dismissed/);
+      expect(openRow).not.toHaveAccessibleName(/Dismissed/);
+    } finally {
+      if (origList) h.api.findings.list.mockImplementation(origList);
+    }
+  });
 });
