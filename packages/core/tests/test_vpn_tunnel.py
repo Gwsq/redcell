@@ -1375,3 +1375,25 @@ async def test_openvpn_persist_tun_reconnect_log_is_reported_unhealthy():
         + OVPN_LOG_OK
     )
     assert await t.healthy() == (True, "")
+
+
+@pytest.mark.parametrize(
+    ("config", "expected"),
+    [
+        ("[Peer]\nPublicKey = abc=\n", ["abc="]),
+        ("[Peer]\nPublicKey = abc=\nPersistentKeepalive = 25\n", []),
+        ("[Peer]\nPublicKey = abc=\nPersistentKeepalive = off\n", ["abc="]),
+        ("[Peer]\nPublicKey = abc=\nPersistentKeepalive = 0\n", ["abc="]),
+        ("[peer]\npublickey = abc=\npersistentkeepalive = 0\n", ["abc="]),
+        ("[peer]\npublickey = abc=\npersistentkeepalive = 25\n", []),
+        (
+            "[Peer]\nPublicKey = a\n[Peer]\nPublicKey = b\nPersistentKeepalive = 15\n[Peer]\nPublicKey = c\n",
+            ["a", "c"],
+        ),
+        ("[Interface]\nPublicKey = iface=\n[Peer]\nEndpoint = 1.2.3.4:51820\n", []),
+    ],
+)
+def test_wireguard_peers_without_keepalive(config: str, expected: list[str]):
+    from redcell_core.engine.vpn import wireguard_peers_without_keepalive
+
+    assert wireguard_peers_without_keepalive(config) == expected
