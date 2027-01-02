@@ -145,6 +145,23 @@ describe('ProxyPanel rows', () => {
     const when = within(row).getByText(/ago$|^just now$/, { selector: 'td[data-label="When"]' });
     expect(when).toHaveAttribute('data-tip', new Date('2026-12-01T09:00:00Z').toLocaleString());
   });
+
+  it('labels requests bound to a finding in text', async () => {
+    const orig = h.api.proxy.history;
+    h.api.proxy.history = async () => [
+      { id: '1', method: 'POST', url: 'https://acme.test/login', status: 200, length: '120', ts: '2026-12-01T09:00:00Z', findingId: 'RC-001' },
+      { id: '2', method: 'GET', url: 'https://acme.test/health', status: 200, length: '120', ts: '2026-12-01T09:01:00Z' },
+    ];
+    try {
+      renderPanel();
+      const boundRow = (await screen.findByText('https://acme.test/login')).closest('tr')!;
+      const plainRow = screen.getByText('https://acme.test/health').closest('tr')!;
+      expect(within(boundRow).getByText(/bound to finding/i)).toBeInTheDocument();
+      expect(within(plainRow).queryByText(/bound to finding/i)).toBeNull();
+    } finally {
+      h.api.proxy.history = orig;
+    }
+  });
 });
 
 describe('ProxyPanel copy buttons', () => {

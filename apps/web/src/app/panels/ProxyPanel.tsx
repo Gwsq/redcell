@@ -196,7 +196,10 @@ export function ProxyPanel() {
                   <span className="phone:inline-flex phone:items-center">
                     {p.id}
                     {p.findingId && (
-                      <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-accent" title="Bound to finding" />
+                      <span className="ml-1.5 rounded border border-accent/30 bg-accent-dim px-1 font-mono text-[9px] uppercase tracking-wider text-accent-ink">
+                        evidence
+                        <span className="sr-only"> bound to finding</span>
+                      </span>
                     )}
                   </span>
                 </td>
