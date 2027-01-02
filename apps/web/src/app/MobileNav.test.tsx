@@ -34,4 +34,26 @@ describe('MobileNav', () => {
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
     expect(onMore).toHaveBeenCalledOnce();
   });
+
+  it('highlights More on secondary and drawer routes and their detail pages, not on main or session routes', () => {
+    for (const path of ['/servers', '/settings', '/playbooks', '/servers/srv-1']) {
+      const view = render(
+        <MemoryRouter initialEntries={[path]}>
+          <MobileNav onMore={() => {}} />
+        </MemoryRouter>,
+      );
+      expect(screen.getByRole('button', { name: 'More' }).className).toContain('on');
+      view.unmount();
+    }
+
+    for (const path of ['/findings', '/sessions/ses-1']) {
+      const view = render(
+        <MemoryRouter initialEntries={[path]}>
+          <MobileNav onMore={() => {}} />
+        </MemoryRouter>,
+      );
+      expect(screen.getByRole('button', { name: 'More' }).className).not.toContain('on');
+      view.unmount();
+    }
+  });
 });
