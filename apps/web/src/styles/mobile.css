@@ -367,6 +367,17 @@
 :where(.rc-phone) .chip {
   min-height: var(--rc-tap-min);
 }
+:where(.rc-phone) .seg {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+:where(.rc-phone) .seg button {
+  height: auto;
+  min-height: var(--rc-tap-min);
+}
+:where(.rc-phone) .subnav button {
+  min-height: var(--rc-tap-min);
+}
 :where(.rc-phone) .toggle::after {
   content: '';
   position: absolute;

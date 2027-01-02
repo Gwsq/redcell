@@ -29,6 +29,12 @@ function renderControls() {
       <button type="button" className="btn">Action</button>
       <button type="button" className="btn sm">Small action</button>
       <button type="button" className="chip">Playbooks</button>
+      <div className="seg">
+        <button type="button">Fast</button>
+      </div>
+      <nav className="subnav">
+        <button type="button">Models</button>
+      </nav>
       <FilterMenu
         prefix="Severity: "
         value="all"
@@ -44,6 +50,8 @@ function renderControls() {
     btn: getComputedStyle(screen.getByRole('button', { name: 'Action' })),
     btnSm: getComputedStyle(screen.getByRole('button', { name: 'Small action' })),
     chip: getComputedStyle(screen.getByRole('button', { name: 'Playbooks' })),
+    segBtn: getComputedStyle(screen.getByRole('button', { name: 'Fast' })),
+    subnavBtn: getComputedStyle(screen.getByRole('button', { name: 'Models' })),
     filter: getComputedStyle(screen.getByRole('button', { name: 'Severity: All' })),
   };
 }
@@ -66,6 +74,8 @@ it('gives iconbtn, btn, and chip a 44 px tap target on a phone', () => {
   expect(s.btn.minHeight).toBe('44px');
   expect(s.btnSm.minHeight).toBe('44px');
   expect(s.chip.minHeight).toBe('44px');
+  expect(s.segBtn.minHeight).toBe('44px');
+  expect(s.subnavBtn.minHeight).toBe('44px');
   expect(s.filter.minHeight).toBe('44px');
 });
 
@@ -80,5 +90,7 @@ it('leaves iconbtn, btn, and chip unchanged on a desktop', () => {
   expect(s.btn.minHeight).not.toBe('44px');
   expect(s.btnSm.minHeight).not.toBe('44px');
   expect(s.chip.minHeight).not.toBe('44px');
+  expect(s.segBtn.minHeight).not.toBe('44px');
+  expect(s.subnavBtn.minHeight).not.toBe('44px');
   expect(s.filter.minHeight).not.toBe('44px');
 });

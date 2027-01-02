@@ -91,7 +91,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="inline-flex rounded-[var(--radius)] border border-border2 bg-panel2 p-1">
+    <div className="inline-flex max-w-full flex-wrap rounded-[var(--radius)] border border-border2 bg-panel2 p-1">
       {options.map((o) => (
         <button
           type="button"
@@ -99,7 +99,7 @@ export function Segmented<T extends string>({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'rounded-[4px] px-3 py-1.5 text-xs font-semibold transition',
+            'rounded-[4px] px-3 py-1.5 text-xs font-semibold transition phone:min-h-[var(--rc-tap-min)]',
             o.value === value ? 'bg-accent text-accent-fg' : 'text-muted hover:text-text',
           )}
         >
