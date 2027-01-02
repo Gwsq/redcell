@@ -308,3 +308,22 @@ async def test_worker_startup_marks_kept_tunnels_from_a_dead_worker_disconnected
         assert state["status"] == "disconnected" and state["kept"] is False
     finally:
         await _cleanup(sid, rid, vid)
+
+
+@pytest.mark.parametrize(
+    ("current", "connected_at", "expected"),
+    [
+        ({"run_id": "r1", "updated_at": "2026-12-01T10:05:00+00:00"}, None, True),
+        ({"run_id": "r1", "updated_at": "2026-12-01T09:55:00+00:00"}, None, False),
+        ({"run_id": "r1", "updated_at": "2026-12-01T10:00:00+00:00"}, None, False),
+        ({"run_id": "r2", "updated_at": "2026-12-01T10:00:00+00:00"}, None, True),
+        ({"run_id": "r2", "updated_at": "2026-12-01T09:55:00+00:00"}, "2026-12-01T09:55:00+00:00", True),
+        ({"run_id": "r2", "updated_at": "2026-12-01T09:55:00+00:00"}, "2026-12-01T10:05:00+00:00", False),
+        ({"run_id": "r1"}, None, False),
+        ({"run_id": "r1", "updated_at": "2026-12-01T10:05:00"}, None, True),
+    ],
+)
+def test_is_newer_state(current: dict[str, object], connected_at: str | None, expected: bool):
+    from redcell_core.engine.vpn_keeper import _is_newer_state
+
+    assert _is_newer_state(current, "2026-12-01T10:00:00+00:00", "r1", connected_at) is expected
