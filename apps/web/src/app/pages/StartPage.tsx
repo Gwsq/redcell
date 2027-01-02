@@ -238,6 +238,7 @@ export function StartPage() {
               'aria-label': 'What are you testing?',
               'aria-autocomplete': 'list',
               'aria-controls': slashOpen ? listId : undefined,
+              'aria-activedescendant': slashOpen ? `${listId}-${active}` : undefined,
               onSelect: (e) => setCaret(e.currentTarget.selectionStart ?? 0),
             }}
           />

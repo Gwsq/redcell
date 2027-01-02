@@ -216,4 +216,20 @@ describe('StartPage', () => {
     unmount();
     await waitFor(() => expect(remove).toHaveBeenCalled());
   });
+
+  it('points aria-activedescendant to the selected slash command and clears it on close', () => {
+    renderPage();
+    const input = box();
+    fireEvent.change(input, { target: { value: '/', selectionStart: 1 } });
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    const options = screen.getAllByRole('option');
+    expect(input).toHaveAttribute('aria-activedescendant', options[0]!.id);
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(input).toHaveAttribute('aria-activedescendant', options[0]!.id);
+
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(input).not.toHaveAttribute('aria-activedescendant');
+  });
 });
