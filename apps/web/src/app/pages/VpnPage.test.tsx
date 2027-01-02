@@ -9,7 +9,7 @@ const h = vi.hoisted(() => ({ client: null as unknown as ApiClient, toast: vi.fn
 vi.mock('@/lib/api', () => ({ useApi: () => h.client }));
 vi.mock('@/components/ui/toast', () => ({ toast: h.toast }));
 
-import { VpnPage } from './VpnPage';
+import { detectVpnKind, vpnEndpoint, VpnPage } from './VpnPage';
 import { VpnDetailPage } from './VpnDetailPage';
 
 const WG = `[Interface]
@@ -255,5 +255,44 @@ describe('VpnDetailPage', () => {
     const editClick = vi.spyOn(editInput, 'click');
     fireEvent.click(editBtn);
     expect(editClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('detectVpnKind', () => {
+  it('detects WireGuard, OpenVPN, precedence, and non-matching input', () => {
+    expect(detectVpnKind('[Interface]\nPrivateKey = abc')).toBe('wireguard');
+    expect(detectVpnKind('  [peer]  \nPublicKey = def')).toBe('wireguard');
+    expect(detectVpnKind('remote vpn.example.com 1194')).toBe('openvpn');
+    expect(detectVpnKind('[Interface]\nremote vpn.example.com 1194')).toBe('wireguard');
+    expect(detectVpnKind('# [Peer]')).toBeNull();
+    expect(detectVpnKind('')).toBeNull();
+  });
+});
+
+describe('vpnEndpoint', () => {
+  const profile = (remoteHost: string | null, remotePort: number | null) => ({
+    id: 'vpn-test',
+    name: 'Test VPN',
+    kind: 'openvpn' as const,
+    summary: {
+      remoteHost,
+      remotePort,
+      hasCreds: false,
+      routes: [],
+      stripped: [],
+    },
+    lastTestOk: null,
+    lastTestedAt: null,
+    lastTestError: null,
+    tunnelIp: null,
+    activeSessionId: null,
+    activeSessionName: null,
+    createdAt: '2026-01-01T00:00:00Z',
+  });
+
+  it('formats host and port, host only, or dash when empty', () => {
+    expect(vpnEndpoint(profile('vpn.example.com', 1194))).toBe('vpn.example.com:1194');
+    expect(vpnEndpoint(profile('vpn.example.com', null))).toBe('vpn.example.com');
+    expect(vpnEndpoint(profile(null, null))).toBe('-');
   });
 });
