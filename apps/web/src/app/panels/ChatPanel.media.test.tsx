@@ -208,4 +208,21 @@ describe('image previews', () => {
       revoke.mockRestore();
     }
   });
+
+  it('gives remove buttons on attached files 44 px tap targets on phones', async () => {
+    renderPanel();
+    const box = await screen.findByRole('textbox', { name: 'Message' });
+    fireEvent.paste(box, {
+      clipboardData: {
+        files: [
+          new File(['a'], 'shot1.png', { type: 'image/png' }),
+          new File(['b'], 'shot2.png', { type: 'image/png' }),
+        ],
+      },
+    });
+    const remove1 = await screen.findByRole('button', { name: 'Remove shot1.png' });
+    const remove2 = await screen.findByRole('button', { name: 'Remove shot2.png' });
+    expect(remove1).toHaveClass('phone:h-[var(--rc-tap-min)]', 'phone:w-[var(--rc-tap-min)]');
+    expect(remove2).toHaveClass('phone:h-[var(--rc-tap-min)]', 'phone:w-[var(--rc-tap-min)]');
+  });
 });

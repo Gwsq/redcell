@@ -110,7 +110,7 @@ export function FileRow({
         <button
           type="button"
           aria-label={`Remove ${name}`}
-          className="grid h-6 w-6 flex-none place-items-center rounded-md text-faint hover:bg-elev hover:text-text"
+          className="grid h-6 w-6 flex-none place-items-center rounded-md text-faint hover:bg-elev hover:text-text phone:h-[var(--rc-tap-min)] phone:w-[var(--rc-tap-min)]"
           onClick={onRemove}
         >
           <Icon name="close" size={12} />

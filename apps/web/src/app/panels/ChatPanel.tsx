@@ -468,7 +468,7 @@ function PlaybookChip({ name, onRemove }: { name: string; onRemove: () => void }
       <button
         type="button"
         aria-label={`Remove playbook ${name}`}
-        className="grid h-5 w-5 flex-none place-items-center rounded-full text-faint hover:bg-elev hover:text-text"
+        className="grid h-5 w-5 flex-none place-items-center rounded-full text-faint hover:bg-elev hover:text-text phone:h-[var(--rc-tap-min)] phone:w-[var(--rc-tap-min)]"
         onClick={onRemove}
       >
         <Icon name="close" size={10} />
