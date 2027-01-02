@@ -83,6 +83,10 @@ Each model spreads its scores differently, so the limits belong to the model. Th
 | --- | --- | --- |
 | Local model | 0.86 | 0.27 |
 | `text-embedding-3-small` | 0.85 | 0.3 |
+| `text-embedding-3-large` | 0.9 | 0.3 |
+| `minilm` or `mpnet` | 0.9 | 0.3 |
+| `ada-002`, or a name starting with `e5-`, `gte-` or `multilingual-e5-` | 0.97 | 0.8 |
+| `/bge-` | 0.95 | 0.62 |
 | A model REDCELL has no limits for | 0.95 | 0.5 |
 
 The limits for the local model were measured on a set of labelled pairs in `packages/core/tests/golden/embedding_pairs.json`, which includes lessons from two real runs. They are careful on purpose: a missed repeat only adds an entry, while a wrong match loses a lesson.
