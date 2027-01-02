@@ -2,12 +2,12 @@
 
 Notes on the native-style bottom navigation for the mobile console.
 
-- Overview, Sessions, Findings, and Reports are the primary tabs.
+- Overview, Sessions, Findings, Reports, and Knowledge are the primary tabs.
 - The bar is display:none on desktop, so the PC layout is unaffected.
 - It becomes a fixed bottom bar only inside the 768px media query.
 - Nav data and icons live in a shared nav module used by both navs.
 - The sidebar and the mobile nav read the same PRIMARY_NAV source.
-- The drawer in the next PR reuses SECONDARY_NAV from the same module.
+- The overflow drawer reuses DRAWER_NAV and SECONDARY_NAV from the same module.
 - Each tab is a NavLink so the active state follows the router.
 - The active tab is tinted with the accent color.
 - Tabs stack an icon over a small label for a compact touch target.

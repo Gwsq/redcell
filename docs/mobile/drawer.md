@@ -3,10 +3,10 @@
 Notes on the slide-in drawer that holds secondary navigation and account
 actions on mobile.
 
-- The drawer holds Servers, Proxies, and Settings.
+- The drawer holds Playbooks, Notifications, Servers, Proxies, VPN, Settings, and Updates.
 - The drawer also holds the version and update-available control.
 - The drawer also holds the theme toggle and sign out.
-- It reuses SECONDARY_NAV from the shared nav module.
+- It reuses DRAWER_NAV and SECONDARY_NAV from the shared nav module.
 - It reuses the shell sign-out, theme, version, and update handlers.
 - Escape closes the drawer.
 - Tapping the backdrop closes the drawer.
@@ -17,5 +17,5 @@ actions on mobile.
 - The panel pads around the safe-area insets.
 - Each row honors the 44px minimum touch target.
 - The drawer sits above the bottom bar and below modal dialogs.
-- The update control opens the progress dialog and closes the drawer.
+- The update control navigates to `/updates` and closes the drawer.
 - The More tab in the bottom bar opens the overflow drawer.
