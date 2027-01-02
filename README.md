@@ -227,6 +227,8 @@ packages/
   api-client/          the single typed client the UI talks to (mock + HTTP)
 docker/                Kali execution image, web/api images, Caddy config
 docker-compose.yml           full stack behind a Caddy reverse proxy (self-host)
+docker-compose.local.yml     override for docker-compose.yml: plain HTTP on localhost (sets REDCELL_COOKIE_SECURE="false")
+docker-compose.catch.yml     override for docker-compose.yml: publishes the worker callback port range
 docker-compose.dev.yml       contributor stack (infra, api, worker, web)
 docker-compose.targets.yml   local vulnerable targets
 install.sh                   one-line installer for a server (fetches the repo, runs deploy.sh)
