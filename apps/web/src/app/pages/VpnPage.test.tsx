@@ -270,25 +270,10 @@ describe('detectVpnKind', () => {
 });
 
 describe('vpnEndpoint', () => {
-  const profile = (remoteHost: string | null, remotePort: number | null) => ({
-    id: 'vpn-test',
-    name: 'Test VPN',
-    kind: 'openvpn' as const,
-    summary: {
-      remoteHost,
-      remotePort,
-      hasCreds: false,
-      routes: [],
-      stripped: [],
-    },
-    lastTestOk: null,
-    lastTestedAt: null,
-    lastTestError: null,
-    tunnelIp: null,
-    activeSessionId: null,
-    activeSessionName: null,
-    createdAt: '2026-01-01T00:00:00Z',
-  });
+  const profile = (remoteHost: string | null, remotePort: number | null) =>
+    ({
+      summary: { remoteHost, remotePort },
+    }) as Parameters<typeof vpnEndpoint>[0];
 
   it('formats host and port, host only, or dash when empty', () => {
     expect(vpnEndpoint(profile('vpn.example.com', 1194))).toBe('vpn.example.com:1194');
