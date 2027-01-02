@@ -14,7 +14,7 @@ For each LLM call, cost is resolved in order:
 
 1. **OpenRouter real cost** - for the `openrouter` provider, the request sets `usage.include`, and the response's `usage.cost` is the charge.
 2. **LiteLLM price map** - `litellm.completion_cost` multiplies the returned tokens by LiteLLM's own prices for models it knows.
-3. **REDCELL price table** - a fallback in `engine/pricing.py` for models LiteLLM does not price (the catalog uses forward-looking model names LiteLLM has no entry for).
+3. **REDCELL price table** - `price_for` in `engine/pricing.py` checks the synced provider prices (`data/provider_prices.json` and `data/openrouter_prices.json`) for the provider first, then falls back to `PRICES` for models missing from the synced files (such as forward-looking catalog names LiteLLM has no entry for).
 
 If none apply (an unknown model on a direct provider), cost is 0 rather than a wrong guess.
 
@@ -48,7 +48,7 @@ Local providers (Ollama) cost nothing, so their estimate is 0 regardless of mode
 
 ## Updating prices
 
-Edit `PRICES` in `engine/pricing.py`. Keep entries as USD per 1M tokens `(input, output)`. Prefer real published prices where a model exists.
+`price_for` checks the synced files (`packages/core/redcell_core/data/provider_prices.json` and `openrouter_prices.json`) before `PRICES`. Edit `PRICES` in `engine/pricing.py` only for models that are missing from the synced files; synced files are updated by the catalog sync scripts. Keep entries as USD per 1M tokens `(input, output)`. Prefer real published prices where a model exists.
 
 For OpenRouter you usually do not need a table entry, since the real cost comes back on the response.
 
