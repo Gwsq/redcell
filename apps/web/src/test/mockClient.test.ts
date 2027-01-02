@@ -430,6 +430,30 @@ describe('findings', () => {
   });
 });
 
+describe('intel', () => {
+  it('keeps the sample intel on the demo session with the same times on every request', async () => {
+    const first = await client.intel.get('ses-acme');
+    expect(first.entities.map((entity) => entity.value)).toContain('Jane Roe');
+    expect(first.relations.length).toBeGreaterThan(0);
+    expect(first.entities.every((entity) => !('sessionId' in entity))).toBe(true);
+
+    vi.useFakeTimers();
+    try {
+      const second = client.intel.get('ses-acme');
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(await second).toEqual(first);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('returns no intel for a new session or another seeded one', async () => {
+    const created = await client.sessions.create({ name: 'Fresh', client: 'Example', scope: ['example.com'], targets: ['https://example.com'] });
+    expect(await client.intel.get(created.id)).toEqual({ entities: [], relations: [] });
+    expect(await client.intel.get('ses-globex')).toEqual({ entities: [], relations: [] });
+  });
+});
+
 describe('coverage', () => {
   it('computes the stats from the hosts of the session', async () => {
     const hosts = await client.coverage.hosts('ses-acme');

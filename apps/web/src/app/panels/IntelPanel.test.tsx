@@ -16,11 +16,12 @@ const defaultApi = {
 
 const h = vi.hoisted(() => ({
   api: null as unknown as Pick<ApiClient, 'intel'>,
+  sessionId: 'ses-1',
 }));
 
 vi.mock('@/lib/api', () => ({ useApi: () => h.api }));
 vi.mock('@/store/ui', () => ({
-  useUI: (sel: (s: { activeSessionId: string }) => unknown) => sel({ activeSessionId: 'ses-1' }),
+  useUI: (sel: (s: { activeSessionId: string }) => unknown) => sel({ activeSessionId: h.sessionId }),
 }));
 
 import { IntelPanel } from './IntelPanel';
@@ -40,6 +41,7 @@ async function copyButton() {
 describe('IntelPanel', () => {
   beforeEach(() => {
     h.api = defaultApi;
+    h.sessionId = 'ses-1';
   });
 
   it('copies the full value of an entry', async () => {
@@ -87,6 +89,7 @@ describe('IntelPanel groups and relations', () => {
   beforeEach(() => {
     mockClient = createMockClient();
     h.api = mockClient;
+    h.sessionId = 'ses-acme';
   });
 
   it('renders one group for each demo entity type', async () => {
