@@ -976,6 +976,7 @@ export interface UpdateStep {
   key: string;
   label: string;
   state: UpdateStepState;
+  detail?: string | null;
   startedAt?: string | null;
   finishedAt?: string | null;
 }

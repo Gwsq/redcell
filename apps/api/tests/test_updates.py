@@ -183,19 +183,21 @@ def test_manual_command_quotes_the_compose_dir(monkeypatch):
 
 def test_build_steps_from_marks():
     steps = updater.build_steps([("t1", "pull", "start"), ("t2", "pull", "ok"), ("t3", "migrate", "start")])
-    assert [(s["key"], s["state"]) for s in steps] == [("pull", "done"), ("migrate", "active"), ("restart", "pending")]
+    assert [(s["key"], s["state"]) for s in steps] == [("pull", "done"), ("migrate", "active"), ("restart", "pending"),
+                                                         ("tools", "pending")]
 
 
 def test_build_steps_starts_with_the_file_refresh():
     steps = updater.build_steps([])
-    assert [s["key"] for s in steps] == ["files", "pull", "migrate", "restart"]
+    assert [s["key"] for s in steps] == ["files", "pull", "migrate", "restart", "tools"]
     assert {s["state"] for s in steps} == {"pending"}
 
 
 def test_build_steps_reports_a_skipped_step():
     steps = updater.build_steps([("t1", "files", "start"), ("t2", "files", "skip"), ("t3", "pull", "start")])
     assert [(s["key"], s["state"]) for s in steps] == [
-        ("files", "skipped"), ("pull", "active"), ("migrate", "pending"), ("restart", "pending")]
+        ("files", "skipped"), ("pull", "active"), ("migrate", "pending"), ("restart", "pending"),
+        ("tools", "pending")]
     assert steps[0]["startedAt"] == "t1" and steps[0]["finishedAt"] == "t2"
 
 
@@ -246,6 +248,7 @@ def test_updater_script_covers_every_service():
         "step migrate docker compose run --rm -T migrate",
         "step restart restart_all",
     ]
+    assert lines.index("tools_step") > lines.index("step restart restart_all")
     assert "  docker compose up -d || return 1" in lines
     assert any("--force-recreate --no-deps caddy" in line for line in lines)
 
@@ -287,7 +290,7 @@ def test_updater_script_keeps_the_worker_compose_files(tmp_path, worker_files, e
     env = {"PATH": f"{bin_dir}:/usr/bin:/bin", "RC_STATE": str(tmp_path / "state"), "RC_UPDATE_ID": "upd-0123abcd",
            "RC_COMPOSE_DIR": "/srv/redcell", "WORKER_FILES": worker_files, "CALLS": str(calls)}
     subprocess.run(["sh", "-c", updater.SCRIPT], cwd=checkout, env=env, check=True)
-    assert calls.read_text().splitlines() == [expected] * 3
+    assert calls.read_text().splitlines() == [expected] * 4
     assert (tmp_path / "state/upd-0123abcd/steps").read_text().endswith("done ok\n")
 
 

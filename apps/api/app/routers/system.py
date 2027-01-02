@@ -103,6 +103,7 @@ class UpdateStep(Camel):
     key: str
     label: str
     state: str
+    detail: str | None = None
     started_at: str | None = None
     finished_at: str | None = None
 
