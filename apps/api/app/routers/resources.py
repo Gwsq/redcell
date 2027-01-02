@@ -80,6 +80,8 @@ from redcell_core.schemas import (
     ExecutionSettings,
     Finding,
     FindingHistoryEntry,
+    FindingSeverity,
+    FindingStatus,
     Host,
     IntelEntity,
     IntelGraph,
@@ -776,7 +778,7 @@ async def get_agent(aid: str, s: AsyncSession = Depends(db)) -> Agent:
 # ---- findings ----
 @router.get("/sessions/{sid}/findings", response_model=list[Finding])
 async def list_findings(sid: str, s: AsyncSession = Depends(db), p: ListParams = Depends(list_params),
-                        severity: str | None = Query(None), status: str | None = Query(None),
+                        severity: FindingSeverity | None = Query(None), status: FindingStatus | None = Query(None),
                         agent_id: str | None = Query(None, alias="agentId")) -> list[Finding]:
     await _get_session(s, sid)
     owner = await agents_repo.get(s, agent_id) if agent_id else None
