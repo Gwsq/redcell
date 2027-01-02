@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Session, Severity } from '@redcell/api-client';
 import { sevVar, timeAgo } from '@/lib/format';
 import { lastActive } from '@/lib/lastActive';
@@ -191,7 +191,9 @@ export function FilterMenu({
   icon?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [alignRight, setAlignRight] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const h = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
@@ -199,6 +201,12 @@ export function FilterMenu({
     document.addEventListener('mousedown', h);
     return () => document.removeEventListener('mousedown', h);
   }, []);
+  useLayoutEffect(() => {
+    if (!open || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const width = Math.max(menuRef.current?.offsetWidth ?? 0, 180);
+    setAlignRight(rect.left + width > window.innerWidth - 8 && rect.right >= width);
+  }, [open]);
   const active = options.find((o) => o.value === value);
   return (
     <span className="menu-wrap" ref={ref}>
@@ -212,7 +220,11 @@ export function FilterMenu({
         </span>
         <Icon name="chevronDown" className="caret" />
       </button>
-      <div className="menu" style={{ display: open ? 'block' : 'none' }}>
+      <div
+        ref={menuRef}
+        className={`menu${alignRight ? ' right' : ''}`}
+        style={{ display: open ? 'block' : 'none' }}
+      >
         {options.map((o) => (
           <button type="button"
             key={o.value}

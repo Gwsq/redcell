@@ -560,6 +560,7 @@
   top: calc(100% + 5px);
   left: 0;
   min-width: 180px;
+  max-width: calc(100vw - 16px);
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 9px;
