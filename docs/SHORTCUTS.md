@@ -91,6 +91,14 @@ Searching real entities turns it into a jump-to-anything tool, which is what a c
 | Enter | Open the selection |
 | Escape | Close the palette |
 
+### Outside the palette
+
+| Where | Key | Action |
+| --- | --- | --- |
+| Findings list (`FindingsPage`) | Arrow Down / Arrow Up | Move to the next or previous finding |
+| Findings list (`FindingsPage`) | Enter / Space | Open the focused finding |
+| Session workspace (desktop) | Escape | Restore a maximized panel (ignored while typing in a field or while a popup is open; not used in the phone layout) |
+
 ## Pages at a glance
 
 - **Overview** - KPIs, activity, and recent sessions.
