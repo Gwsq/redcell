@@ -367,6 +367,13 @@
 :where(.rc-phone) .chip {
   min-height: var(--rc-tap-min);
 }
+:where(.rc-phone) a.fmt {
+  height: auto;
+  min-height: var(--rc-tap-min);
+  min-width: var(--rc-tap-min);
+  justify-content: center;
+  padding: 0 12px;
+}
 :where(.rc-phone) .toggle::after {
   content: '';
   position: absolute;
