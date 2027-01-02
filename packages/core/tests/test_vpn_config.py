@@ -343,3 +343,29 @@ def test_openvpn_skips_dnssec_required_servers_and_honors_final_dnssec():
     parsed = parse(cfg)
     assert parsed.summary["dns"] == ["10.10.10.3", "10.10.10.4"]
     assert any("requiring DNSSEC" in w for w in parsed.warnings)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("corp.local", True),
+        ("corp.local.", True),
+        ("corp", True),
+        ("10.0.0.1", False),
+        ("::1", False),
+        ("", False),
+        ("a b.com", False),
+        ("a..b", False),
+        ("-bad.com", False),
+        ("bad-.com", False),
+        ("a" * 63 + ".com", True),
+        ("a" * 64 + ".com", False),
+        (("a" * 61 + ".") * 4 + "abcde", True),
+        (("a" * 61 + ".") * 4 + "abcdef", False),
+    ],
+)
+def test_is_dns_domain(value: str, expected: bool):
+    from redcell_core.vpn import is_dns_domain
+
+    assert len(("a" * 61 + ".") * 4 + "abcde") == 253
+    assert is_dns_domain(value) is expected
