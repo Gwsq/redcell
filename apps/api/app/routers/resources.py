@@ -258,6 +258,11 @@ async def _check_server(s: AsyncSession, server_id: str) -> None:
 
 @router.post("/sessions", response_model=Session)
 async def create_session(body: CreateSessionInput, s: AsyncSession = Depends(db)) -> Session:
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(422, "The session needs a name.")
+    if body.kind not in draft.KINDS:
+        raise HTTPException(422, f"Type must be one of {', '.join(draft.KINDS)}, not {body.kind!r}.")
     await _check_egress(s, body.kind, body.proxy_id, body.vpn_profile_id)
     if body.server_id:
         await _check_server(s, body.server_id)
@@ -275,7 +280,7 @@ async def create_session(body: CreateSessionInput, s: AsyncSession = Depends(db)
     if body.model:
         await check_models(s, [(body.provider, body.model)])
     row = await sessions_repo.create(s, {
-        "name": body.name, "client": body.client, "kind": body.kind, "source": body.source,
+        "name": name, "client": body.client, "kind": body.kind, "source": body.source,
         "scope": body.scope, "targets": body.targets, "exclusions": exclusions,
         "roe": body.roe, "brief": body.brief,
         "status": "active", "server_id": body.server_id, "proxy_id": body.proxy_id or None,
