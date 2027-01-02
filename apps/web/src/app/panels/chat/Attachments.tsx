@@ -72,7 +72,10 @@ export function FileRow({
     <>
       <span className="grid h-9 w-9 flex-none place-items-center overflow-hidden rounded-lg bg-elev text-muted">
         {busy ? (
-          <Spinner className="h-3.5 w-3.5" />
+          <>
+            <Spinner className="h-3.5 w-3.5" />
+            <span className="sr-only">Uploading</span>
+          </>
         ) : thumb ? (
           <img src={thumb} alt="" className="h-full w-full object-cover" />
         ) : (
@@ -302,6 +305,22 @@ export function MessageAttachments({
           ))}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+export function AttachmentErrorAnnouncer({
+  files,
+}: {
+  files: { file: File; status: string; error?: string }[];
+}) {
+  const errorText = files
+    .filter((pf) => pf.status === 'error')
+    .map((pf) => `${pf.file.name}: ${pf.error ?? 'Upload failed'}`)
+    .join('. ');
+  return (
+    <div className="sr-only" aria-live="polite" data-testid="attachment-error-announcer">
+      {errorText}
     </div>
   );
 }

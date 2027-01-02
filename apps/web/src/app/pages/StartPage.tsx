@@ -14,7 +14,7 @@ import { filterSlashItems, removeToken, slashToken } from '@/lib/slashCommands';
 import { readDraft, useChatDrafts } from '@/store/chatDrafts';
 import { PLANNING_KIND, useWorkspace } from '@/store/workspace';
 import { QuickStarts } from '../panels/ChatPanel';
-import { PendingRows } from '../panels/chat/Attachments';
+import { AttachmentErrorAnnouncer, PendingRows } from '../panels/chat/Attachments';
 import { usePendingFiles } from '../panels/chat/pending';
 import { START_PLACEHOLDER, StartHead } from './StartWelcome';
 
@@ -244,6 +244,7 @@ export function StartPage() {
         </div>
         <QuickStarts onPick={pickStart} />
       </div>
+      <AttachmentErrorAnnouncer files={pending.files} />
       {dragOver ? (
         <div className="pointer-events-none absolute inset-2 z-30 grid place-items-center rounded-2xl border-2 border-dashed border-accent bg-accent-dim/80">
           <div className="text-[14px] font-medium text-text">Drop files to attach</div>

@@ -57,6 +57,7 @@ import {
   ImageThumb,
   Lightbox,
   MessageAttachments,
+  AttachmentErrorAnnouncer,
   PendingRows,
   referencedIds,
   showsInline,
@@ -1678,6 +1679,7 @@ export function ChatPanel() {
       )}
       <ReplyAnnouncer reply={liveReply} />
       <QueueAnnouncer key={chatRunId} count={queued.length} />
+      <AttachmentErrorAnnouncer files={files} />
       <Lightbox att={viewing} onClose={() => setViewing(null)} />
       {dragOver ? (
         <div className="pointer-events-none absolute inset-2 z-30 grid place-items-center rounded-2xl border-2 border-dashed border-accent bg-accent-dim/80">

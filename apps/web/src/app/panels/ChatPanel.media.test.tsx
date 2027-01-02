@@ -208,4 +208,28 @@ describe('image previews', () => {
       revoke.mockRestore();
     }
   });
+
+  it('announces uploading and failed attachment uploads to screen readers', async () => {
+    let rejectUpload!: (err: Error) => void;
+    vi.spyOn(h.client.files, 'attach').mockImplementation(
+      () =>
+        new Promise((_, reject) => {
+          rejectUpload = reject;
+        }),
+    );
+
+    renderPanel();
+    const announcer = screen.getByTestId('attachment-error-announcer');
+    expect(announcer).toHaveAttribute('aria-live', 'polite');
+    expect(announcer).toBeEmptyDOMElement();
+
+    const box = await screen.findByRole('textbox', { name: 'Message' });
+    fireEvent.paste(box, { clipboardData: { files: [png()] } });
+
+    expect(await screen.findByText('Uploading')).toHaveClass('sr-only');
+
+    rejectUpload(new Error('File too large'));
+    await waitFor(() => expect(announcer).toHaveTextContent('shot.png: This file could not be attached.'));
+    expect(screen.queryByText('Uploading')).toBeNull();
+  });
 });
